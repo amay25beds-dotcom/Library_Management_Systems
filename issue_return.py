@@ -1,35 +1,48 @@
-from library_data import load_books, save_books
+import json
 
-def issue_or_return_book():
-    books = load_books()
-    book_id = input("Enter Book ID: ")
+FILE_NAME = "books.json"
+
+
+def issue_book():
+    book_id = input("Enter Book ID to issue: ").strip()
+
+    if not book_id:
+        print("Please enter a Book ID.")
+        return
+
+    with open(FILE_NAME, "r") as file:
+        books = json.load(file)
 
     for book in books:
-        if book["id"].lower() == book_id.lower():
-
-            print("\n1. Issue Book")
-            print("2. Return Book")
-
-            choice = input("Enter choice: ")
-
-            if choice == '1':
-                if book["status"] == "Issued":
-                    print("Book already issued!")
-                else:
-                    book["status"] = "Issued"
-                    save_books(books)
-                    print("Book issued successfully!")
-
-            elif choice == '2':
-                if book["status"] == "Available":
-                    print("Book is already available!")
-                else:
-                    book["status"] = "Available"
-                    save_books(books)
-                    print("Book returned successfully!")
+        if str(book["id"]) == book_id:
+            if book["copies"] > 0:
+                book["copies"] -= 1
+                with open(FILE_NAME, "w") as file:
+                    json.dump(books, file, indent=4)
+                print("Book issued successfully!")
             else:
-                print("Invalid choice!")
-
+                print("Book is not available.")
             return
 
-    print("Book ID not found!")
+    print("Book not found.")
+
+
+def return_book():
+    book_id = input("Enter Book ID to return: ").strip()
+
+    if not book_id:
+        print("Please enter a Book ID.")
+        return
+
+    with open(FILE_NAME, "r") as file:
+        books = json.load(file)
+
+    for book in books:
+        if str(book["id"]) == book_id:
+            book["copies"] += 1
+            with open(FILE_NAME, "w") as file:
+                json.dump(books, file, indent=4)
+            print("Book returned successfully!")
+            return
+
+    print("Book not found.")
