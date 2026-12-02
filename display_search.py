@@ -1,55 +1,55 @@
-from library_data import load_books
+import json
+
+FILE_NAME = "books.json"
 
 
-# Function 1: Display All Books
+# Display all books
 def display_books():
+    try:
+        with open(FILE_NAME, "r") as file:
+            books = json.load(file)
 
-    books = load_books()
+        if not books:
+            print("No books available.")
+            return
 
-    if not books:
-        print("No books available!")
-        return
+        print("\n--- Library Books ---")
+        for book in books:
+            print("Book ID:", book["id"])
+            print("Title:", book["title"])
+            print("Author:", book["author"])
+            print("Available Copies:", book["copies"])
+            print("----------------------")
 
-    print("\n======= BOOK DETAILS =======")
-
-    for book in books:
-
-        print("Book ID :", book["id"])
-        print("Title   :", book["title"])
-        print("Author  :", book["author"])
-        print("Status  :", book["status"])
-        print("---------------------------")
+    except FileNotFoundError:
+        print("Books file not found.")
 
 
-# Function 2: Search Book
+# Search book by title
 def search_book():
+    title = input("Enter book title to search: ").strip()
 
-    books = load_books()
-
-    if not books:
-        print("No books available!")
+    if not title:
+        print("Please enter a book title.")
         return
 
-    key = input("Enter Book ID or Title: ").strip().lower()
+    try:
+        with open(FILE_NAME, "r") as file:
+            books = json.load(file)
 
-    if not key:
-        print("Please enter a Book ID or Title!")
-        return
+        found = False
 
-    found = False
+        for book in books:
+            if title.lower() in book["title"].lower():
+                print("\nBook Found!")
+                print("Book ID:", book["id"])
+                print("Title:", book["title"])
+                print("Author:", book["author"])
+                print("Available Copies:", book["copies"])
+                found = True
 
-    for book in books:
+        if not found:
+            print("Book not found.")
 
-        if (key == book["id"].lower()
-                or key in book["title"].lower()):
-
-            print("\nBook Found!")
-            print("Book ID :", book["id"])
-            print("Title   :", book["title"])
-            print("Author  :", book["author"])
-            print("Status  :", book["status"])
-
-            found = True
-
-    if not found:
-        print("Book Not Found!")
+    except FileNotFoundError:
+        print("Books file not found.")
